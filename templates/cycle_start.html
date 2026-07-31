@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ organization_name }} — Non-Profit Governance Assessment{% endblock %}
+{% block content %}
+  <p class="eyebrow">{{ organization_name }}</p>
+  <h1>Which perspective are you completing this from?</h1>
+
+  {% if error %}
+    <div class="notice">{{ error }}</div>
+  {% endif %}
+
+  <div class="role-grid">
+    {% for role_key, role in roles.items() %}
+      <div class="role-card">
+        <p class="role-title">{{ role.label }}</p>
+        <p class="role-desc">{{ role.description }}</p>
+        <p class="role-tag">
+          {{ role.tag }}
+          {% if role.singleton and role_key in taken_roles %} · already started — resuming{% endif %}
+        </p>
+        <form method="post" style="margin-top: 0.7rem; display: flex; gap: 0.5rem; align-items: center;">
+          <input type="hidden" name="role" value="{{ role_key }}">
+          {% if not role.singleton or role_key not in taken_roles %}
+            <input type="text" name="name" placeholder="Your name" {% if not role.singleton %}required{% endif %} style="max-width: 200px;">
+          {% endif %}
+          <button type="submit" class="btn btn-primary">
+            {% if role.singleton and role_key in taken_roles %}Resume →{% else %}Start →{% endif %}
+          </button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

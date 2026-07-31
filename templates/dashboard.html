@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "macros.html" import band_class %}
+{% block title %}Facilitator dashboard — {{ organization_name }}{% endblock %}
+{% block content %}
+  <p class="eyebrow">{{ organization_name }} · Facilitator view</p>
+  <h2>Governance Scores by Category</h2>
+  <p class="subtitle-small">
+    {{ submitted_counts.board_member }} board member{{ "s" if submitted_counts.board_member != 1 else "" }} submitted ·
+    Full Board {{ "submitted" if submitted_counts.board_collective else "not yet submitted" }} ·
+    CEO/ED {{ "submitted" if submitted_counts.ceo_ed else "not yet submitted" }}
+  </p>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th style="text-align:center;">Self</th>
+          <th style="text-align:center;">Collective</th>
+          <th style="text-align:center;">CEO/ED</th>
+          <th style="text-align:center;">Combined</th>
+          <th>Band</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in category_rows %}
+        <tr>
+          <td>{{ row.category.number }}. {{ row.category.title }}</td>
+          <td class="num">{{ "%.1f"|format(row.self_avg) if row.self_avg is not none else "—" }}</td>
+          <td class="num">{{ "%.1f"|format(row.collective_avg) if row.collective_avg is not none else "—" }}</td>
+          <td class="num">{{ "%.1f"|format(row.ceo_avg) if row.ceo_avg is not none else "—" }}</td>
+          <td class="num">
+            {% if row.combined is not none %}
+              <span class="heat-cell {{ band_class(row.band_slug) }}">{{ "%.1f"|format(row.combined) }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{% if row.band_label %}<span class="band-pill {{ band_class(row.band_slug) }}">{{ row.band_label }}</span>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+        <tr class="overall-row">
+          <td>★ Overall Governance Score</td>
+          <td class="num">{{ "%.1f"|format(overall.self_avg) if overall.self_avg is not none else "—" }}</td>
+          <td class="num">{{ "%.1f"|format(overall.collective_avg) if overall.collective_avg is not none else "—" }}</td>
+          <td class="num">{{ "%.1f"|format(overall.ceo_avg) if overall.ceo_avg is not none else "—" }}</td>
+          <td class="num">
+            {% if overall.combined is not none %}
+              <span class="heat-cell {{ band_class(overall.band_slug) }}">{{ "%.1f"|format(overall.combined) }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{% if overall.band_label %}<span class="band-pill {{ band_class(overall.band_slug) }}">{{ overall.band_label }}</span>{% else %}—{% endif %}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Action Planning — Priority Commitments</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Priority area</th>
+          <th style="text-align:center;">Score</th>
+          <th>Action step</th>
+          <th>Owner</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in action_items %}
+        <tr>
+          <td>{{ item.priority_area }}</td>
+          <td class="num">{{ item.score or "—" }}</td>
+          <td>{{ item.action_step }}</td>
+          <td>{{ item.owner }}</td>
+          <td>
+            <form method="post">
+              <input type="hidden" name="form_action" value="update_status">
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <select name="status" onchange="this.form.submit()">
+                <option value="not_started" {% if item.status == "not_started" %}selected{% endif %}>Not started</option>
+                <option value="in_progress" {% if item.status == "in_progress" %}selected{% endif %}>In progress</option>
+                <option value="done" {% if item.status == "done" %}selected{% endif %}>Done</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Add a priority</h2>
+  <form method="post" style="display: flex; flex-direction: column; gap: 0.6rem; max-width: 480px;">
+    <input type="hidden" name="form_action" value="add_item">
+    <input type="text" name="priority_area" placeholder="Priority governance area" required>
+    <input type="text" name="score" placeholder="Current score (e.g. 2.2)">
+    <textarea name="action_step" placeholder="Specific action step" rows="2"></textarea>
+    <input type="text" name="owner" placeholder="Owner / lead">
+    <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Add priority</button>
+  </form>
+{% endblock %}

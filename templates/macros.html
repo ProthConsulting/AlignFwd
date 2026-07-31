@@ -1,0 +1,18 @@
+{% macro rating_row(sid, number, text, scale, selected=None) %}
+  <div class="statement-row">
+    <div class="statement-top">
+      <span class="statement-no">{{ number }}</span>
+      <span class="statement-text">{{ text }}</span>
+    </div>
+    <div class="rating-scale">
+      {% for val, label in scale %}
+        <label>
+          <input type="radio" name="rating_{{ sid }}" value="{{ val }}" {% if selected == val %}checked{% endif %}>
+          <span class="rate-btn" aria-hidden="true">{{ val }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro band_class(band) %}band-{{ band }}{% endmacro %}

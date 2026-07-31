@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import band_class %}
+{% block title %}Your results — Non-Profit Governance Assessment{% endblock %}
+{% block content %}
+  <h2>Your results</h2>
+
+  <div class="score-hero">
+    <div class="score-ring" style="--ring-color: var(--band-{{ overall_band_slug }}); --ring-pct: {{ (overall_score / 5 * 100) | round(0) if overall_score else 0 }};">
+      <span>
+        <b>{{ "%.1f"|format(overall_score) if overall_score is not none else "—" }}</b>
+        <i>/ 5.0</i>
+      </span>
+    </div>
+    <div class="score-hero-text">
+      <span class="band-pill {{ band_class(overall_band_slug) }}">{{ overall_band_label }}</span>
+      <p>{{ band_description }}</p>
+    </div>
+  </div>
+
+  <div class="cat-bars">
+    {% for cat, avg in category_averages %}
+      {% set slug, label = band_for_score(avg) %}
+      <div class="cat-bar-row">
+        <span class="cat-bar-label">{{ cat.number }}. {{ cat.title.split(" & ")[0] if " & " in cat.title else cat.title }}</span>
+        <div class="cat-bar-track">
+          <div class="cat-bar-fill" style="width: {{ (avg / 5 * 100) | round(1) if avg else 0 }}%; background: var(--band-{{ slug or 'strong' }});"></div>
+        </div>
+        <span class="cat-bar-val">{{ "%.1f"|format(avg) if avg is not none else "—" }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

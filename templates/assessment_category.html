@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import rating_row %}
+{% block title %}Category {{ category.number }} of {{ total }} — Non-Profit Governance Assessment{% endblock %}
+{% block content %}
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" style="width: {{ (category.number / total * 100) | round(1) }}%;"></div></div>
+    <span class="progress-label">Category {{ category.number }} of {{ total }}</span>
+  </div>
+
+  <h2>{{ category.number }}. {{ category.title }}</h2>
+  <p class="subtitle-small">Rate each statement 1–5. Leave blank if you can't evaluate.</p>
+
+  <div class="scale-legend">
+    {% for val, label in rating_scale %}
+      <span>{{ val }} {{ label }}</span>
+    {% endfor %}
+  </div>
+
+  <form method="post">
+    {% for sid, text in category.statements %}
+      {{ rating_row(sid, category.number ~ "." ~ loop.index, text, rating_scale, existing_ratings.get(sid)) }}
+    {% endfor %}
+
+    <div class="nav-row">
+      {% if back_url %}
+        <a class="btn btn-ghost" href="{{ back_url }}">← Back</a>
+      {% else %}
+        <span></span>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">
+        {% if category.number == total %}Submit →{% else %}Continue →{% endif %}
+      </button>
+    </div>
+  </form>
+{% endblock %}
