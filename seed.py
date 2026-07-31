@@ -5,6 +5,8 @@ v1 — see the plan). Prints both URLs to the console.
 Run with:  flask --app app seed
 """
 
+import os
+
 import click
 from flask import current_app
 
@@ -47,7 +49,9 @@ def seed_command():
     )
     db.commit()
 
-    base = "http://localhost:5050"
+    # RENDER_EXTERNAL_URL is set automatically by Render on every web
+    # service — falls back to localhost when running on your own machine.
+    base = os.environ.get("RENDER_EXTERNAL_URL", "http://localhost:5050")
     click.echo("")
     click.echo("Demo organization + cycle created.")
     click.echo(f"  Participant link (share with board members / CEO-ED):")
